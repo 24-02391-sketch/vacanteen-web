@@ -5,7 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 STATE_FILE = 'canteen_state.json'
-SR_CODE_PATTERN = re.compile(r'^\d{2}-\d{5}$')
+SR_CODE_PATTERN = re.compile(r'^2[2-6]-\d{5}$')
 ACCESS_PASSWORD = 'batstateu'
 
 REGULAR_AUTO_EXPIRE_SECONDS = 4 * 60
@@ -17,7 +17,7 @@ def is_valid_sr_code(sr_code):
     if not isinstance(sr_code, str):
         return False
     sr_code = sr_code.strip()
-    return bool(SR_CODE_PATTERN.match(sr_code)) and sr_code != '00-00000'
+    return bool(SR_CODE_PATTERN.match(sr_code))
 
 
 class BSTNode:
@@ -113,13 +113,15 @@ class SessionMinHeap:
                 return s
         return None
 
-    def update_expire_by_id(self, session_id, new_expire_time, new_confirmed_ms, times_up=False):
+    def update_expire_by_id(self, session_id, new_expire_time, new_confirmed_ms, times_up=False, session_updates=None):
         for idx, s in enumerate(self.heap):
             if s.get('id') == session_id:
                 s['expire_time'] = new_expire_time
                 s['lastConfirmedAt'] = new_confirmed_ms
                 if times_up:
                     s['timesUp'] = True
+                for key, value in (session_updates or {}).items():
+                    s[key] = value
                 self._heapify_up(idx)
                 self._heapify_down(idx)
                 return s
@@ -220,14 +222,14 @@ class VaCanteenServer(BaseHTTPRequestHandler):
             if password != ACCESS_PASSWORD:
                 self._send_json(401, {
                     "status": "error",
-                    "message": "Incorrect canteen access password."
+                    "message": "Invalid password"
                 })
                 return
 
             if not is_valid_sr_code(sr_code):
                 self._send_json(400, {
                     "status": "error",
-                    "message": "Invalid SR Code format. Use XX-XXXXX (e.g. 24-12345)."
+                    "message": "Enter an SR Code from 22-00000 through 26-99999 (format: XX-XXXXX)."
                 })
                 return
 
@@ -258,14 +260,14 @@ class VaCanteenServer(BaseHTTPRequestHandler):
             if password != ACCESS_PASSWORD:
                 self._send_json(401, {
                     "status": "error",
-                    "message": "Incorrect canteen access password."
+                    "message": "Invalid password"
                 })
                 return
 
             if not is_valid_sr_code(sr_code):
                 self._send_json(400, {
                     "status": "error",
-                    "message": "Invalid SR Code format. Use XX-XXXXX (e.g. 24-12345)."
+                    "message": "Enter an SR Code from 22-00000 through 26-99999 (format: XX-XXXXX)."
                 })
                 return
 
@@ -302,6 +304,8 @@ class VaCanteenServer(BaseHTTPRequestHandler):
                 "startedAt": started_ms,
                 "lastConfirmedAt": started_ms,
                 "duration": duration,
+                "nextCheckInSec": int(data.get('nextCheckInSec', REGULAR_AUTO_EXPIRE_SECONDS - 60)),
+                "wrappingUp": False,
                 "seated": True,
                 "timesUp": False,
                 "expire_time": expire_time
@@ -319,9 +323,22 @@ class VaCanteenServer(BaseHTTPRequestHandler):
             extra_seconds = int(data.get('extra_seconds', TIMES_UP_GRACE_SECONDS))
             times_up = bool(data.get('times_up', False))
             new_expire = time.time() + extra_seconds
+            raw_session_state = data.get('session_state') or {}
+            session_updates = {}
+            numeric_fields = {'startedAt', 'nextCheckInSec', 'pausedAtElapsedSec', 'wrapUpDeadline'}
+            boolean_fields = {'wrappingUp'}
+            if isinstance(raw_session_state, dict):
+                for key in numeric_fields:
+                    value = raw_session_state.get(key)
+                    if key in raw_session_state and (value is None or isinstance(value, (int, float))):
+                        session_updates[key] = value
+                for key in boolean_fields:
+                    value = raw_session_state.get(key)
+                    if isinstance(value, bool):
+                        session_updates[key] = value
 
             updated = active_sessions_heap.update_expire_by_id(
-                session_id, new_expire, now_ms, times_up=times_up
+                session_id, new_expire, now_ms, times_up=times_up, session_updates=session_updates
             )
             if updated:
                 save_state()

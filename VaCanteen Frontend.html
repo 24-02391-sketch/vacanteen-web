@@ -478,14 +478,18 @@ button:disabled { cursor:not-allowed; }
     <p class="text-sm text-canteen-muted mt-1 mb-5 font-medium">Enter your student ID, canteen password, and group details.</p>
     <div class="space-y-4 mb-6">
       <div>
-        <label for="srCode" class="block text-xs font-extrabold text-canteen-ink mb-1.5">Student SR Code (Format: XX-XXXXX)</label>
+        <label for="srCode" class="block text-xs font-extrabold text-canteen-ink mb-1.5">Student SR Code: (XX-XXXXX)</label>
         <input id="srCode" type="text" maxlength="8" placeholder="e.g. 24-12345" autocomplete="off" class="w-full h-12 px-4 rounded-xl border border-canteen-border bg-white text-canteen-ink text-sm font-bold outline-none focus:border-maroon-600 focus:ring-2 focus:ring-maroon-600/20">
+        <div id="srCodeError" class="text-xs font-bold text-rose-600 mt-1 min-h-[18px]"></div>
       </div>
       <div>
         <label for="accessPassword" class="block text-xs font-extrabold text-canteen-ink mb-1.5">Canteen Access Password</label>
         <div class="relative flex items-center">
           <input id="accessPassword" type="password" placeholder="Enter password to select seats" autocomplete="new-password" class="w-full h-12 pl-4 pr-14 rounded-xl border border-canteen-border bg-white text-canteen-ink text-sm font-bold outline-none focus:border-maroon-600 focus:ring-2 focus:ring-maroon-600/20">
-          <button type="button" id="togglePasswordBtn" class="absolute right-3 text-xs font-extrabold text-canteen-muted hover:text-maroon-800 px-1.5 py-1">Show</button>
+          <button type="button" id="togglePasswordBtn" class="absolute right-3 w-9 h-9 flex items-center justify-center rounded-lg text-canteen-muted hover:text-maroon-800 hover:bg-canteen-paper" aria-label="Show password" title="Show password">
+            <svg id="showPasswordIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="hidePasswordIcon" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16.7 16.7 0 0 1-4.1 4.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+          </button>
         </div>
         <div id="formError" class="text-xs font-bold text-rose-600 mt-1 min-h-[18px]"></div>
       </div>
@@ -503,13 +507,14 @@ button:disabled { cursor:not-allowed; }
       <div id="durationField" hidden>
         <label for="duration" class="block text-xs font-extrabold text-canteen-ink mb-1.5">Rush Hour Stay Duration</label>
         <select id="duration" class="w-full h-12 px-4 rounded-xl border border-canteen-border text-sm font-bold outline-none bg-white">
-          <option value="4">4 Minutes</option>
-          <option value="5">5 Minutes</option>
-          <option value="6" selected>6 Minutes</option>
-          <option value="7">7 Minutes</option>
-          <option value="8">8 Minutes</option>
+          <option value="1">1 Minute (for testing only)</option>
+          <option value="10" selected>10 Minutes</option>
+          <option value="15">15 Minutes</option>
+          <option value="20">20 Minutes</option>
+          <option value="25">25 Minutes</option>
+          <option value="30">30 Minutes</option>
         </select>
-        <p class="text-xs text-canteen-muted mt-1 font-medium">Rush hour enforced session limit: 4 to 8 mins.</p>
+        <p class="text-xs text-canteen-muted mt-1 font-medium">Choose a rush hour session limit from 10 to 30 minutes only.</p>
       </div>
     </div>
     <button id="continueCheckin" type="button" class="w-full py-4 px-5 rounded-2xl bg-maroon-800 hover:bg-maroon-900 text-white font-extrabold text-base shadow-lg">Continue To Seat Selection</button>
@@ -611,17 +616,17 @@ button:disabled { cursor:not-allowed; }
 
 <!-- 30-Second Time's Up Auto-Vacate Popup (shown after clicking "I'm Still Seated") -->
 <div id="timesUpDialog" class="backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-maroon-950/80 backdrop-blur-md" aria-hidden="true">
-  <div class="dialog-content relative w-full max-w-md bg-white rounded-3xl border-2 border-rose-500 p-8 shadow-modal text-center overflow-hidden">
-    <div class="w-16 h-16 rounded-3xl bg-rose-100 text-rose-600 flex items-center justify-center font-black text-3xl mx-auto mb-4 animate-bounce">⌛</div>
-    <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-black uppercase tracking-wider mb-2">
+  <div class="dialog-content relative w-full max-w-md bg-white rounded-3xl border-2 border-red-600 p-8 shadow-modal text-center overflow-hidden">
+    <div class="w-16 h-16 rounded-3xl bg-red-100 text-red-700 flex items-center justify-center font-black text-3xl mx-auto mb-4 animate-bounce">⌛</div>
+    <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-black uppercase tracking-wider mb-2">
       Rush Hour Limit Reached
     </span>
     <h2 class="text-3xl font-display font-black text-maroon-950">Time’s Up!</h2>
     <p class="text-sm text-canteen-muted font-bold mt-2 leading-relaxed">
       Your rush hour dining window has concluded. Please vacate the table—your seats will automatically be released in:
     </p>
-    <div id="timesUpCountdown" class="font-mono font-black text-5xl text-rose-600 my-4">30s</div>
-    <button id="dismissTimesUp" type="button" class="w-full py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base shadow-lg">Vacate Table & Finish</button>
+    <div id="timesUpCountdown" class="font-mono font-black text-5xl text-red-700 my-4">30s</div>
+    <button id="dismissTimesUp" type="button" class="w-full py-4 px-6 rounded-2xl bg-red-700 hover:bg-red-800 text-white font-black text-base shadow-lg">Vacate Table & Finish</button>
   </div>
 </div>
 
@@ -731,6 +736,8 @@ let selectedTable = null;
 let selectedSeats = new Set();
 let pendingSession = null;
 let userActiveSession = null;
+let pendingSeatSync = null;
+let serverSyncInFlight = false;
 let activeFilter = 'all';
 let hasOccupancyActivity = false;
 let selectedFeedbackStars = 0;
@@ -759,8 +766,8 @@ function playReminderChime() {
   }
 }
 
-function sendDeviceNotification(title, body, tag = 'vacanteen-reminder') {
-  playReminderChime();
+function sendDeviceNotification(title, body, tag = 'vacanteen-reminder', playSound = true) {
+  if (playSound) playReminderChime();
   if ('vibrate' in navigator) {
     try {
       navigator.vibrate([300, 150, 300, 150, 300]);
@@ -800,7 +807,7 @@ function requestDeviceNotificationPermission() {
 }
 
 function isValidSRCode(sr) {
-  return /^\d{2}-\d{5}$/.test(sr) && sr !== '00-00000';
+  return /^2[2-6]-\d{5}$/.test(sr);
 }
 
 function isRushHour() {
@@ -841,9 +848,16 @@ function setPill(el,s) {
   el.textContent = statusText(s);
 }
 
+let systemNoticeTimeout = null;
+
 function showNotice(msg) {
   $('systemNoticeText').textContent = msg;
   $('systemNotice').classList.remove('hidden');
+  clearTimeout(systemNoticeTimeout);
+  systemNoticeTimeout = setTimeout(() => {
+    $('systemNotice').classList.add('hidden');
+    systemNoticeTimeout = null;
+  }, 15000);
 }
 
 function resetCheckinForm() {
@@ -853,11 +867,15 @@ function resetCheckinForm() {
     $('accessPassword').type = 'password';
   }
   if ($('togglePasswordBtn')) {
-    $('togglePasswordBtn').textContent = 'Show';
+    $('togglePasswordBtn').setAttribute('aria-label', 'Show password');
+    $('togglePasswordBtn').title = 'Show password';
+    $('showPasswordIcon').classList.remove('hidden');
+    $('hidePasswordIcon').classList.add('hidden');
   }
   $('formError').textContent = '';
+  $('srCodeError').textContent = '';
   $('partySize').value = '2';
-  $('duration').value = '6';
+  $('duration').value = '10';
   selectedSeats.clear();
 }
 
@@ -970,7 +988,7 @@ function formatSeatList(seatNums) {
 }
 
 function getEffectiveRushDuration(s) {
-  return (s && Number(s.duration) > 0) ? Number(s.duration) : 6;
+  return (s && Number(s.duration) > 0) ? Number(s.duration) : 10;
 }
 
 function getSessionRemainingSeconds(s) {
@@ -1021,7 +1039,7 @@ function restoreSeatedSessionModal(sessionObj) {
   if (sessionObj.wrappingUp) {
     $('sessionTimerSubLabel').textContent = 'Timer Paused - Confirm Seating';
     $('sessionClock').textContent = fmtTime(getRegularElapsedSeconds(sessionObj));
-  } else if (isRushHour()) {
+  } else if (Number(sessionObj.duration) > 0) {
     $('sessionTimerSubLabel').textContent = 'Rush Hour Time Remaining';
     $('sessionClock').textContent = fmtTime(getSessionRemainingSeconds(sessionObj));
   } else {
@@ -1147,8 +1165,6 @@ function updateModeUI() {
 function renderSessions() {
   const list = $('sessionList');
   list.innerHTML = '';
-  const rush = isRushHour();
-
   if (sessions.length === 0) {
     $('activeCount').classList.add('hidden');
     $('activeCount').textContent = '';
@@ -1161,17 +1177,20 @@ function renderSessions() {
   const processed = sessions.map(s => {
     const activeRef = (userActiveSession && s.id === userActiveSession.id) ? userActiveSession : s;
     const elapsed = getRegularElapsedSeconds(activeRef);
-    const remain = rush ? getSessionRemainingSeconds(activeRef) : 0;
+    const rushSession = Number(activeRef.duration) > 0;
+    const remain = rushSession ? getSessionRemainingSeconds(activeRef) : 0;
     return {...activeRef, elapsed, remain};
   });
 
-  if (rush) {
-    processed.sort((a,b) => a.remain - b.remain);
-  } else {
-    processed.sort((a,b) => b.elapsed - a.elapsed);
-  }
+  processed.sort((a, b) => {
+    const aIsRushSession = Number(a.duration) > 0;
+    const bIsRushSession = Number(b.duration) > 0;
+    if (aIsRushSession && bIsRushSession) return a.remain - b.remain;
+    if (aIsRushSession !== bIsRushSession) return aIsRushSession ? -1 : 1;
+    return b.elapsed - a.elapsed;
+  });
 
-  if (rush && userActiveSession) {
+  if (userActiveSession && Number(userActiveSession.duration) > 0) {
     const userS = processed.find(x => x.id === userActiveSession.id);
     if (
       userS &&
@@ -1209,7 +1228,7 @@ function renderSessions() {
         <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/5 pointer-events-none"></div>
         <div class="flex items-center justify-between mb-2 gap-2">
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-maroon-950 text-[10px] font-black uppercase tracking-wider">
-            ${rush ? '⚠️ LEAST TIME LEFT' : '🔥 PRIMARY OCCUPANT'}
+            ${Number(s.duration) > 0 ? '⚠️ LEAST TIME LEFT' : '🔥 PRIMARY OCCUPANT'}
           </span>
           <span class="text-xs font-bold text-maroon-200">
             ${s.seated ? (isMySession ? 'Your Table (Click to Open)' : 'Checked In') : 'Pending'}
@@ -1226,9 +1245,9 @@ function renderSessions() {
             </div>
           </div>
           <div class="text-right shrink-0">
-            <div class="text-[10px] font-black text-maroon-200 uppercase tracking-widest">${rush ? 'TIME LEFT' : 'TIME SEATED'}</div>
+            <div class="text-[10px] font-black text-maroon-200 uppercase tracking-widest">${Number(s.duration) > 0 ? 'TIME LEFT' : 'TIME SEATED'}</div>
             <div class="session-time font-mono font-black text-xl text-amber-300 drop-shadow-sm">
-              ${rush ? fmtTime(s.remain) : fmtTime(s.elapsed)}
+              ${Number(s.duration) > 0 ? fmtTime(s.remain) : fmtTime(s.elapsed)}
             </div>
           </div>
         </div>
@@ -1246,7 +1265,7 @@ function renderSessions() {
         </div>
         <div class="text-right">
           <div class="session-time font-mono font-bold text-xs px-3 py-1 rounded-xl bg-canteen-paper text-maroon-950 border border-canteen-border">
-            ${rush ? fmtTime(s.remain) : fmtTime(s.elapsed)}
+            ${Number(s.duration) > 0 ? fmtTime(s.remain) : fmtTime(s.elapsed)}
           </div>
         </div>
       `;
@@ -1267,8 +1286,9 @@ function triggerRushPrompt() {
     $('rushPromptStatusBadge').className = 'inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider mb-2';
     $('rushPromptStatusBadge').textContent = 'Rush Hour Countdown Ended';
     $('rushPromptCountdown').textContent = RUSH_PROMPT_TOTAL_SEC + 's';
-    playReminderChime();
   }
+
+  if (!alertSoundInterval) startAlertSound();
 
   $('sessionTimerSubLabel').textContent = 'Countdown Ended - Awaiting Response';
   $('sessionClock').textContent = '00:00:00';
@@ -1282,6 +1302,7 @@ function triggerRushPrompt() {
 function triggerTimesUp() {
   if (!userActiveSession) return;
 
+  stopAlertSound();
   userActiveSession.rushPromptActive = false;
 
   if (!userActiveSession.timesUp) {
@@ -1302,7 +1323,8 @@ function triggerTimesUp() {
     sendDeviceNotification(
       "VaCanteen: Time's Up!",
       'Your rush hour dining window has ended. Your table will automatically vacate in 30 seconds.',
-      'vacanteen-times-up'
+      'vacanteen-times-up',
+      false
     );
   }
 
@@ -1372,6 +1394,8 @@ function updateSeatSelectionState() {
 function releaseSession(sessionToRelease, noticeMessage = '', promptFeedback = true) {
   if (!sessionToRelease) return;
 
+  if (pendingSeatSync && pendingSeatSync.id === sessionToRelease.id) pendingSeatSync = null;
+
   const isMyOwnSession = Boolean(userActiveSession && userActiveSession.id === sessionToRelease.id);
 
   fetch('/api/leave', {
@@ -1419,8 +1443,14 @@ function releaseSession(sessionToRelease, noticeMessage = '', promptFeedback = t
 }
 
 function syncFromServer() {
+  if (serverSyncInFlight) return;
+  serverSyncInFlight = true;
+
   fetch('/api/state')
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error(`State sync failed with HTTP ${res.status}`);
+      return res.json();
+    })
     .then(data => {
       const serverSessions = data.sessions || [];
       tables.forEach(t => {
@@ -1450,6 +1480,10 @@ function syncFromServer() {
       if (savedMyId) {
         const foundMine = sessions.find(s => s.id === savedMyId);
         if (foundMine) {
+          if (pendingSeatSync && pendingSeatSync.id === foundMine.id) {
+            pendingSeatSync = null;
+            $('leavingButton').disabled = false;
+          }
           if (userActiveSession && userActiveSession.timesUp) {
             foundMine.timesUp = true;
             foundMine.timesUpDeadline = userActiveSession.timesUpDeadline;
@@ -1470,10 +1504,12 @@ function syncFromServer() {
               foundMine.wrappingUp = true;
               foundMine.wrapUpDeadline = userActiveSession.wrapUpDeadline;
             }
+          } else if (foundMine.wrappingUp && foundMine.wrapUpDeadline) {
+            foundMine.wrappingUp = true;
           } else if (Number(foundMine.duration) > 0 && getSessionRemainingSeconds(foundMine) <= 0) {
             foundMine.rushPromptActive = true;
-            foundMine.rushPromptStartedAt = Date.now();
-            foundMine.rushPromptNotified = false;
+            foundMine.rushPromptStartedAt = foundMine.startedAt + Number(foundMine.duration) * 60 * 1000;
+            foundMine.rushPromptNotified = Date.now() - foundMine.rushPromptStartedAt >= RUSH_PROMPT_NOTIFY_SEC * 1000;
           } else if (Number(foundMine.duration) === 0 && foundMine.expire_time) {
             const windowSec = foundMine.expire_time - ((foundMine.lastConfirmedAt || foundMine.startedAt) / 1000);
             if (windowSec > 0 && windowSec <= WRAP_UP_SECONDS + 5) {
@@ -1498,6 +1534,27 @@ function syncFromServer() {
             restoreSeatedSessionModal(foundMine);
           }
         } else {
+          let seatingSyncFailed = false;
+          if (pendingSeatSync && pendingSeatSync.id === savedMyId && Date.now() - pendingSeatSync.startedAt < 15000) {
+            if (userActiveSession) {
+              if (!sessions.some(s => s.id === userActiveSession.id)) sessions.push(userActiveSession);
+              const pendingTable = tables.find(t => t.id === userActiveSession.tableId);
+              if (pendingTable) {
+                pendingTable.occupiedSeats = [...new Set([
+                  ...pendingTable.occupiedSeats,
+                  ...(userActiveSession.selectedSeatNumbers || [])
+                ])].sort((a, b) => a - b);
+                pendingTable.occupied = pendingTable.occupiedSeats.length;
+              }
+            }
+            renderMap();
+            return;
+          }
+          if (pendingSeatSync && pendingSeatSync.id === savedMyId) {
+            pendingSeatSync = null;
+            seatingSyncFailed = true;
+            showNotice('Could not confirm your seating with the server. Please try checking in again.');
+          }
           const hadActiveSession = Boolean(userActiveSession);
           userActiveSession = null;
           pendingSession = null;
@@ -1505,14 +1562,15 @@ function syncFromServer() {
           $('sessionCloseBtn').classList.remove('hidden');
           $('backToSeats').classList.remove('hidden');
           closeDialogs(true);
-          if (hadActiveSession) {
+          if (hadActiveSession && !seatingSyncFailed) {
             openFeedbackDialog();
           }
         }
       }
       renderMap();
     })
-    .catch(err => console.error('Sync error:', err));
+    .catch(err => console.error('Sync error:', err))
+    .finally(() => { serverSyncInFlight = false; });
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -1523,6 +1581,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
   $('closeNoticeBtn').addEventListener('click', () => {
     $('systemNotice').classList.add('hidden');
+    clearTimeout(systemNoticeTimeout);
+    systemNoticeTimeout = null;
   });
 
   function updateClock() {
@@ -1530,7 +1590,6 @@ window.addEventListener('DOMContentLoaded', () => {
       timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
     }).format(new Date());
 
-    const rush = isRushHour();
     updateModeUI();
     renderSessions();
 
@@ -1565,7 +1624,8 @@ window.addEventListener('DOMContentLoaded', () => {
           sendDeviceNotification(
             "VaCanteen Reminder: Are You Still Seated?",
             "You haven't responded yet! Tap 'I'm Still Seated' or 'I'm Leaving' within 5 seconds or your seat will be automatically vacated.",
-            'vacanteen-rush-prompt-reminder'
+            'vacanteen-rush-prompt-reminder',
+            false
           );
         }
 
@@ -1589,7 +1649,7 @@ window.addEventListener('DOMContentLoaded', () => {
             'No response after 30 seconds. Your table and seats have been automatically vacated.'
           );
         }
-      } else if (rush) {
+      } else if (Number(userActiveSession.duration) > 0) {
         $('sessionTimerSubLabel').textContent = 'Rush Hour Time Remaining';
         const remain = getSessionRemainingSeconds(userActiveSession);
         $('sessionClock').textContent = fmtTime(remain);
@@ -1615,7 +1675,17 @@ window.addEventListener('DOMContentLoaded', () => {
           fetch('/api/keepalive', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: userActiveSession.id, extra_seconds: WRAP_UP_SECONDS })
+            body: JSON.stringify({
+              id: userActiveSession.id,
+              extra_seconds: WRAP_UP_SECONDS,
+              session_state: {
+                wrappingUp: true,
+                pausedAtElapsedSec: targetCheckInSec,
+                nextCheckInSec: targetCheckInSec,
+                startedAt: userActiveSession.startedAt,
+                wrapUpDeadline: userActiveSession.wrapUpDeadline
+              }
+            })
           }).catch(err => console.error('Keepalive error:', err));
 
           $('wrapUpCountdown').textContent = WRAP_UP_SECONDS + 's';
@@ -1704,32 +1774,53 @@ window.addEventListener('DOMContentLoaded', () => {
     } else {
       e.target.value = digits;
     }
-    $('formError').textContent = '';
+    const isPossibleSRCodePrefix = /^(?:2|2[2-6](?:-\d{0,5})?)$/.test(e.target.value);
+    if (e.target.value && (!isPossibleSRCodePrefix || (e.target.value.length === 8 && !isValidSRCode(e.target.value)))) {
+      $('srCodeError').textContent = 'Invalid SR Code.';
+    } else {
+      $('srCodeError').textContent = '';
+    }
   });
 
   $('togglePasswordBtn').addEventListener('click', () => {
     const pwdInput = $('accessPassword');
     const isHidden = pwdInput.type === 'password';
     pwdInput.type = isHidden ? 'text' : 'password';
-    $('togglePasswordBtn').textContent = isHidden ? 'Hide' : 'Show';
+    $('showPasswordIcon').classList.toggle('hidden', !isHidden);
+    $('hidePasswordIcon').classList.toggle('hidden', isHidden);
+    $('togglePasswordBtn').setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    $('togglePasswordBtn').title = isHidden ? 'Hide password' : 'Show password';
   });
 
-  $('accessPassword').addEventListener('input', () => $('formError').textContent = '');
+  $('accessPassword').addEventListener('input', (e) => {
+    const value = e.target.value.trim();
+    $('formError').textContent = value && !ACCESS_PASSWORD.startsWith(value)
+      ? 'Invalid password'
+      : '';
+  });
+  $('srCode').addEventListener('blur', (e) => {
+    if (e.target.value && !isValidSRCode(e.target.value)) $('srCodeError').textContent = 'Invalid SR Code.';
+  });
+  $('accessPassword').addEventListener('blur', (e) => {
+    if (e.target.value.trim() && e.target.value.trim() !== ACCESS_PASSWORD) $('formError').textContent = 'Invalid password';
+  });
 
   $('continueCheckin').addEventListener('click', () => {
     const sr = $('srCode').value.trim();
     const pwd = $('accessPassword').value.trim();
+    $('srCodeError').textContent = '';
+    $('formError').textContent = '';
 
     if (!isValidSRCode(sr)) {
-      $('formError').textContent = 'Invalid SR Code format. Use XX-XXXXX (e.g. 24-12345).';
+      $('srCodeError').textContent = 'Invalid SR Code.';
       return;
     }
     if (!pwd) {
-      $('formError').textContent = 'Please enter the canteen access password.';
+      $('formError').textContent = 'Invalid password';
       return;
     }
     if (pwd !== ACCESS_PASSWORD) {
-      $('formError').textContent = 'Incorrect password. Please enter the valid canteen password.';
+      $('formError').textContent = 'Invalid password';
       return;
     }
 
@@ -1748,9 +1839,16 @@ window.addEventListener('DOMContentLoaded', () => {
       .then(response => response.json())
       .then(data => {
         if (data.status === 'error') {
-          $('formError').textContent = data.message;
+          if (data.message && data.message.toLowerCase().includes('sr code')) {
+            $('srCodeError').textContent = data.message.includes('already seated') ? data.message : 'Invalid SR Code.';
+          } else if (data.message && data.message.toLowerCase().includes('password')) {
+            $('formError').textContent = 'Invalid password';
+          } else {
+            $('formError').textContent = data.message;
+          }
         } else {
           $('formError').textContent = '';
+          $('srCodeError').textContent = '';
           $('seatDialogTitle').textContent = 'Table ' + pad(selectedTable.id);
           $('seatInfoName').textContent = 'Table ' + pad(selectedTable.id);
           $('seatInfoCapacity').textContent = CAPACITY + ' seats total capacity';
@@ -1828,11 +1926,13 @@ window.addEventListener('DOMContentLoaded', () => {
     selectedTable.occupiedSeats = [...mergedSeats].sort((a,b) => a - b);
     selectedTable.occupied = selectedTable.occupiedSeats.length;
     hasOccupancyActivity = true;
+    pendingSeatSync = { id: pendingSession.id, startedAt: Date.now() };
 
     $('sessionCloseBtn').classList.add('hidden');
     $('backToSeats').classList.add('hidden');
     $('seatedButton').classList.add('hidden');
     $('leavingButton').classList.remove('hidden');
+    $('leavingButton').disabled = true;
     $('sessionMessage').textContent = `You are currently seated at Table ${pad(selectedTable.id)}. Tap "I’m Leaving Table" when finished.`;
 
     fetch('/api/seat', {
@@ -1843,11 +1943,28 @@ window.addEventListener('DOMContentLoaded', () => {
       .then(res => res.json())
       .then(data => {
         if (data.status === 'error') {
+          const failedSessionId = pendingSession.id;
+          pendingSeatSync = null;
+          if (userActiveSession && userActiveSession.id === failedSessionId) {
+            userActiveSession = null;
+            pendingSession = null;
+            localStorage.removeItem('vacanteen_my_session');
+            $('leavingButton').disabled = false;
+            closeDialogs(true);
+          }
           showNotice(data.message);
+          syncFromServer();
+        } else {
+          pendingSeatSync = null;
+          $('leavingButton').disabled = false;
           syncFromServer();
         }
       })
-      .catch(err => console.error('Seat sync error:', err));
+      .catch(err => {
+        console.error('Seat sync error:', err);
+        showNotice('Connection interrupted. Checking whether your seating was saved…');
+        syncFromServer();
+      });
     
     renderMap();
   });
@@ -1861,10 +1978,12 @@ window.addEventListener('DOMContentLoaded', () => {
   // Rush Hour Prompt Actions ("I'm Still Seated" vs "I'm Leaving")
   $('stillSeatedRushBtn').addEventListener('click', () => {
     if (!userActiveSession) return;
+    stopAlertSound();
     triggerTimesUp();
   });
 
   $('leaveFromRushPromptBtn').addEventListener('click', () => {
+    stopAlertSound();
     if (userActiveSession) {
       releaseSession(userActiveSession, 'Thank you! Your table has been released.');
     }
@@ -1900,7 +2019,17 @@ window.addEventListener('DOMContentLoaded', () => {
     fetch('/api/keepalive', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: userActiveSession.id, extra_seconds: 240 })
+      body: JSON.stringify({
+        id: userActiveSession.id,
+        extra_seconds: 240,
+        session_state: {
+          startedAt: userActiveSession.startedAt,
+          nextCheckInSec: userActiveSession.nextCheckInSec,
+          wrappingUp: false,
+          pausedAtElapsedSec: null,
+          wrapUpDeadline: null
+        }
+      })
     }).catch(err => console.error('Keepalive error:', err));
 
     openDialog('sessionDialog');
