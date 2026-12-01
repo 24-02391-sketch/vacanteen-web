@@ -74,15 +74,14 @@ html { scroll-behavior:smooth; }
 
 body {
   margin:0;
+  isolation:isolate;
   font-family:'Poppins',sans-serif;
   background-color:#FFF9EC;
   background-image:
     radial-gradient(at 0% 0%,rgba(226,211,122,.30),transparent 50%),
     radial-gradient(at 100% 100%,rgba(234,136,113,.18),transparent 50%),
-    radial-gradient(at 50% 50%,rgba(255,255,255,.8),transparent 100%),
-    linear-gradient(to right,rgba(82,96,34,.08) 1px,transparent 1px),
-    linear-gradient(to bottom,rgba(82,96,34,.08) 1px,transparent 1px);
-  background-size:100% 100%,100% 100%,100% 100%,32px 32px,32px 32px;
+    radial-gradient(at 50% 50%,rgba(255,255,255,.8),transparent 100%);
+  background-size:100% 100%,100% 100%,100% 100%;
 }
 
 button,input,select { font-family:inherit; }
@@ -153,6 +152,11 @@ button:disabled { cursor:not-allowed; }
 .grid-pattern { stroke:#ebdcd8;stroke-width:.9; }
 .fixture-shape { fill:#eae0dd;stroke:#d3c2be;stroke-width:1.2; }
 .zone-label { font-family:'Poppins',sans-serif; font-weight:800; fill:#9e8e91; letter-spacing:.18em; }
+.interactive-grid-overlay { position:fixed; inset:0; z-index:-1; width:100%; height:100%; color:#ff9797; pointer-events:none; }
+.interactive-grid-line { fill:none; stroke:currentColor; stroke-opacity:.1; }
+.interactive-grid-trail { fill:currentColor; opacity:0; filter:blur(4px); transition:opacity 1s ease-out; }
+.interactive-grid-cell.active .interactive-grid-trail { opacity:.15; transition-duration:0ms; }
+@media(prefers-reduced-motion:reduce) { .interactive-grid-trail { transition:none; } }
 
 .backdrop { opacity:0; pointer-events:none; transition:opacity .25s ease-in-out; }
 .backdrop.open { opacity:1; pointer-events:auto; }
@@ -179,6 +183,8 @@ button:disabled { cursor:not-allowed; }
 </head>
 
 <body class="text-canteen-ink antialiased selection:bg-maroon-700 selection:text-white min-h-screen flex flex-col" id="top">
+
+<svg id="interactiveGrid" class="interactive-grid-overlay" aria-hidden="true"></svg>
 
 <header class="sticky top-0 z-40 w-full backdrop-blur-lg bg-white/90 border-b border-canteen-border shadow-glass transition-all">
   <div class="max-w-[1580px] mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
@@ -2082,6 +2088,66 @@ window.addEventListener('DOMContentLoaded', () => {
   $('closeFeedbackBtn').addEventListener('click', () => closeDialogs(true));
 
 });
+</script>
+<script>
+// Decorative pointer grid sized to the viewport, so it stays aligned while scrolling.
+(() => {
+  const grid = document.getElementById('interactiveGrid');
+  if (!grid) return;
+
+  const cellSize = 40;
+  let columns = 0;
+  let activeCell = null;
+
+  function resizeGrid() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    columns = Math.ceil(width / cellSize);
+    const rows = Math.ceil(height / cellSize);
+    grid.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    const cells = document.createDocumentFragment();
+    for (let index = 0; index < columns * rows; index += 1) {
+      const x = (index % columns) * cellSize;
+      const y = Math.floor(index / columns) * cellSize;
+      const cell = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      cell.setAttribute('class', 'interactive-grid-cell');
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      line.setAttribute('x', String(x));
+      line.setAttribute('y', String(y));
+      line.setAttribute('width', String(cellSize));
+      line.setAttribute('height', String(cellSize));
+      line.setAttribute('class', 'interactive-grid-line');
+      const trail = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      trail.setAttribute('x', String(x));
+      trail.setAttribute('y', String(y));
+      trail.setAttribute('width', String(cellSize));
+      trail.setAttribute('height', String(cellSize));
+      trail.setAttribute('class', 'interactive-grid-trail');
+      cell.append(trail, line);
+      cells.appendChild(cell);
+    }
+    grid.replaceChildren(cells);
+    activeCell = null;
+  }
+
+  document.addEventListener('pointermove', event => {
+    const column = Math.floor(event.clientX / cellSize);
+    const row = Math.floor(event.clientY / cellSize);
+    const nextActive = column >= 0 && column < columns
+      ? row * columns + column
+      : null;
+    if (nextActive === activeCell) return;
+    if (activeCell !== null) grid.children[activeCell]?.classList.remove('active');
+    activeCell = nextActive;
+    if (activeCell !== null) grid.children[activeCell]?.classList.add('active');
+  });
+  document.addEventListener('pointerleave', () => {
+    if (activeCell !== null) grid.children[activeCell]?.classList.remove('active');
+    activeCell = null;
+  });
+  window.addEventListener('resize', resizeGrid);
+  resizeGrid();
+})();
 </script>
 </body>
 </html>
